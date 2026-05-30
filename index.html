@@ -99,9 +99,16 @@
       const wordA = fiveMoraWords[aIndex].text;
       const wordB_moras = fiveMoraWords[bIndex].moras; 
       
-      const formattedB = wordB_moras.join("〜");
+      let formattedB = "";
+      for (let i = 0; i < wordB_moras.length; i++) {
+        if (i < 4) {
+          formattedB += wordB_moras[i] + "〜〜";
+        } else {
+          formattedB += wordB_moras[i] + "〜〜〜";
+        }
+      }
       
-      const result = `${wordA}\n${wordA}\n${wordA}\n${formattedB}`;
+      const result = `${wordA}！\n${wordA}！\n${wordA}！\n${formattedB}`;
       
       document.getElementById('output').textContent = result;
     }

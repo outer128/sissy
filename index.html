@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ランダム女々しくて</title>
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    font-family: sans-serif;
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: normal;
+    margin: 0;
+  }
+  #output {
+    margin: 40px 0;
+    white-space: pre-wrap;
+    text-align: center;
+    font-size: 20px;
+    line-height: 1.6;
+    min-height: 120px; 
+  }
+  button {
+    padding: 10px 40px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+  <h1>ランダム女々しくて</h1>
+  <div id="output"></div>
+  <button id="generateBtn" disabled>読み込み中...</button>
+
+  <script>
+    let fiveMoraWords = []; 
+
+    function splitIntoMoras(word) {
+      const moras = [];
+      const chars = Array.from(word);
+      const smallChars = "ぁぃぅぇぉゃゅょゎ";
+      
+      for (let i = 0; i < chars.length; i++) {
+        let char = chars[i];
+        if (i < chars.length - 1 && smallChars.includes(chars[i+1])) {
+          moras.push(char + chars[i+1]);
+          i++; 
+        } else {
+          moras.push(char);
+        }
+      }
+      return moras;
+    }
+
+    async function init() {
+      try {
+        const response = await fetch('kobuta100.txt');
+        if (!response.ok) throw new Error("File not found");
+        const text = await response.text();
+        
+        const words = text.split(/\r?\n/).map(w => w.trim()).filter(w => w !== "");
+        
+        for (const word of words) {
+          const moras = splitIntoMoras(word);
+          if (moras.length === 5) {
+            fiveMoraWords.push({ text: word, moras: moras });
+          }
+        }
+        
+        const btn = document.getElementById('generateBtn');
+        btn.textContent = "生成";
+        btn.disabled = false;
+        btn.addEventListener('click', generateText);
+        
+      } catch (error) {
+        document.getElementById('output').textContent = "辞書ファイルの読み込みに失敗しました。";
+      }
+    }
+
+    function generateText() {
+      if (fiveMoraWords.length < 2) {
+        document.getElementById('output').textContent = "5音の単語が不足しています。";
+        return;
+      }
+      
+      let aIndex = Math.floor(Math.random() * fiveMoraWords.length);
+      let bIndex = Math.floor(Math.random() * fiveMoraWords.length);
+      while (aIndex === bIndex) {
+        bIndex = Math.floor(Math.random() * fiveMoraWords.length);
+      }
+      
+      const wordA = fiveMoraWords[aIndex].text;
+      const wordB_moras = fiveMoraWords[bIndex].moras; 
+      
+      const formattedB = wordB_moras.join("〜");
+      
+      const result = `${wordA}\n${wordA}\n${wordA}\n${formattedB}`;
+      
+      document.getElementById('output').textContent = result;
+    }
+
+    init();
+  </script>
+</body>
+</html>

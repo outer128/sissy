@@ -101,8 +101,10 @@
       
       let formattedB = "";
       for (let i = 0; i < wordB_moras.length; i++) {
-        if (i < 3) {
+        if (i < 2) {
           formattedB += wordB_moras[i] + "〜〜";
+        } else if (i===2) {
+          formattedB += wordB_moras[i] + "〜";
         } else {
           formattedB += wordB_moras[i] + "〜〜〜〜";
         }
